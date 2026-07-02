@@ -22,7 +22,7 @@ export default function Calculator({ calculate }: CalculatorProps) {
   } = useCalculator(calculate)
 
   return (
-    <main className="flex-1 flex flex-col bg-zinc-900">
+    <main className="flex-1 flex flex-col bg-panel">
       <Display value={state.display} error={state.error} loading={state.loading} />
       <Keypad
         disabled={state.loading}

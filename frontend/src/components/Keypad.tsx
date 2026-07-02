@@ -15,10 +15,10 @@ interface KeypadProps {
 type Variant = 'digit' | 'operator' | 'function' | 'equals'
 
 const variantClass: Record<Variant, string> = {
-  digit: 'bg-keypad text-white hover:bg-zinc-700',
-  operator: 'bg-emerald-600 text-white hover:bg-emerald-500',
-  function: 'bg-zinc-800 text-emerald-300 hover:bg-zinc-700',
-  equals: 'bg-emerald-500 text-white hover:bg-emerald-400',
+  digit: 'bg-keypad text-white hover:bg-[#363949]',
+  operator: 'bg-brand-purple text-white hover:bg-brand-purple-dark',
+  function: 'bg-[#2c2e3a] text-brand-yellow hover:bg-[#363949]',
+  equals: 'bg-brand-yellow text-zinc-900 hover:bg-brand-yellow-dark',
 }
 
 function Key({

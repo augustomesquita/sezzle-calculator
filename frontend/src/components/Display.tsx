@@ -9,7 +9,7 @@ export default function Display({ value, error, loading }: DisplayProps) {
   return (
     <div className="flex-1 flex flex-col justify-end px-6 pt-6 pb-4 bg-panel">
       <div
-        className="min-h-[1.25rem] text-right text-base text-red-400"
+        className="min-h-[1.25rem] text-right text-base text-brand-pink"
         role="alert"
         aria-live="polite"
       >
