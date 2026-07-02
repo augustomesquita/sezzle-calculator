@@ -1,0 +1,30 @@
+# Run the whole system with:  docker compose up --build
+# Then open http://localhost:8080
+#
+# - backend : Go calculator API (also exposed on :8000 for direct curl examples)
+# - frontend: nginx serving the SPA and reverse-proxying /api -> backend
+
+services:
+  backend:
+    build:
+      context: ./backend
+    image: calculator-backend
+    environment:
+      - PORT=8000
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8000/api/v1/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  frontend:
+    build:
+      context: ./frontend
+    image: calculator-frontend
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "8080:80"
