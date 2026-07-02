@@ -1,0 +1,86 @@
+openapi: 3.0.3
+info:
+  title: Calculator Service API
+  version: "1.0.0"
+  description: Stateless arithmetic microservice for the full-stack calculator.
+servers:
+  - url: /api/v1
+paths:
+  /health:
+    get:
+      summary: Liveness probe
+      responses:
+        "200":
+          description: Service is up
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: ok }
+  /calculate:
+    post:
+      summary: Perform an arithmetic operation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CalculationRequest"
+            examples:
+              divide:
+                value: { operation: divide, operands: [10, 4] }
+              sqrt:
+                value: { operation: sqrt, operands: [81] }
+      responses:
+        "200":
+          description: Calculation result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CalculationResult"
+        "400":
+          description: Validation or domain error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "405":
+          description: Method not allowed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+components:
+  schemas:
+    CalculationRequest:
+      type: object
+      required: [operation, operands]
+      properties:
+        operation:
+          type: string
+          enum: [add, subtract, multiply, divide, power, sqrt, percentage]
+        operands:
+          type: array
+          items: { type: number }
+          minItems: 1
+          maxItems: 2
+    CalculationResult:
+      type: object
+      required: [operation, operands, result]
+      properties:
+        operation: { type: string }
+        operands:
+          type: array
+          items: { type: number }
+        result: { type: number }
+    ApiError:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }

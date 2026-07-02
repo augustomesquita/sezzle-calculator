@@ -1,0 +1,12 @@
+node_modules/
+dist/
+build/
+coverage/
+coverage.out
+*.log
+.DS_Store
+backend/server
+backend/server.exe
+frontend/out/
+.env
+.env.local
