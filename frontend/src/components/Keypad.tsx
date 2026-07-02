@@ -15,9 +15,9 @@ interface KeypadProps {
 type Variant = 'digit' | 'operator' | 'function' | 'equals'
 
 const variantClass: Record<Variant, string> = {
-  digit: 'bg-keypad text-white hover:bg-[#363949]',
+  digit: 'bg-key text-content hover:bg-key-hover border border-black/5 dark:border-transparent',
   operator: 'bg-brand-purple text-white hover:bg-brand-purple-dark',
-  function: 'bg-[#2c2e3a] text-brand-yellow hover:bg-[#363949]',
+  function: 'bg-key text-brand-purple dark:text-brand-yellow hover:bg-key-hover border border-black/5 dark:border-transparent',
   equals: 'bg-brand-yellow text-zinc-900 hover:bg-brand-yellow-dark',
 }
 
@@ -63,7 +63,7 @@ export default function Keypad({
   )
 
   return (
-    <div className="flex-1 grid grid-cols-4 auto-rows-fr gap-2 p-3 bg-panel">
+    <div className="flex-1 grid grid-cols-4 auto-rows-fr gap-2 p-3 bg-card">
       {/* Row 1 — functions */}
       <Key label="C" onClick={onClear} disabled={disabled} variant="function" />
       <Key label="±" onClick={onNegate} disabled={disabled} variant="function" />

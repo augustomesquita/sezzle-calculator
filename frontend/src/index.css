@@ -2,6 +2,26 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Theme tokens as space-separated RGB triplets (consumed via rgb(var(--x))).
+   :root is the Sezzle light theme; .dark overrides with the dark theme. */
+:root {
+  --surface: 244 242 250; /* light lavender-gray */
+  --card: 255 255 255; /* white */
+  --key: 245 243 251; /* light key */
+  --key-hover: 235 231 247;
+  --content: 26 18 40; /* near-black, slight purple */
+  --muted: 96 84 120;
+}
+
+.dark {
+  --surface: 27 28 34; /* #1b1c22 */
+  --card: 35 37 47; /* #23252f */
+  --key: 44 46 58; /* #2c2e3a */
+  --key-hover: 54 57 73;
+  --content: 255 255 255;
+  --muted: 200 200 214;
+}
+
 html,
 body,
 #root {
@@ -11,5 +31,5 @@ body,
 
 body {
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  background: #1b1c22;
+  background: rgb(var(--surface));
 }
