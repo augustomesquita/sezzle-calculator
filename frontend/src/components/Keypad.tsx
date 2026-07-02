@@ -39,7 +39,7 @@ function Key({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={`h-14 rounded-lg text-lg font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${variantClass[variant]} ${className}`}
+      className={`h-full min-h-[3rem] rounded-lg text-2xl font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${variantClass[variant]} ${className}`}
     >
       {label}
     </button>
@@ -63,7 +63,7 @@ export default function Keypad({
   )
 
   return (
-    <div className="grid grid-cols-4 gap-2 p-3 bg-panel">
+    <div className="flex-1 grid grid-cols-4 auto-rows-fr gap-2 p-3 bg-panel">
       {/* Row 1 — functions */}
       <Key label="C" onClick={onClear} disabled={disabled} variant="function" />
       <Key label="±" onClick={onNegate} disabled={disabled} variant="function" />

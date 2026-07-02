@@ -10,3 +10,5 @@ backend/server.exe
 frontend/out/
 .env
 .env.local
+.playwright-mcp/
+*.png
