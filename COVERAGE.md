@@ -34,12 +34,9 @@ npm run test:coverage
 
 | Metric | Value |
 |--------|-------|
-| Tests | **27 passing** |
-| Statements | **96.1%** |
-| Branches | **87.8%** |
-| Functions | **85.7%** |
+| Tests | **25 passing** |
+| Statements | **~96%** |
 
 Covered: the pure keypad reducer (all transitions), number formatting, the typed API client
-(success, backend error mapping, network failure), the `TitleBar` desktop bridge (present and
-absent), and end-to-end user flows (multiply, chained operations, divide-by-zero recovery,
-unary square root, clear).
+(success, backend error mapping, network failure), and end-to-end user flows (multiply, chained
+operations, divide-by-zero recovery, unary square root, clear).

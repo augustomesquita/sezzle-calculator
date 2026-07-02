@@ -2,8 +2,8 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-// Relative base so the same build works when served from any path (nginx,
-// electron file://, or the Vite dev server).
+// Relative base so the same build works when served from any path (nginx or
+// the Vite dev server).
 export default defineConfig({
   base: './',
   plugins: [react()],

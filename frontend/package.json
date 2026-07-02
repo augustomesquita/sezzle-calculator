@@ -2,9 +2,8 @@
   "name": "calculator-frontend",
   "private": true,
   "version": "1.0.0",
-  "description": "React + TypeScript calculator UI. Runs as a browser SPA and as an Electron desktop app from the same build.",
+  "description": "React + TypeScript calculator web UI (browser SPA).",
   "type": "module",
-  "main": "electron/main.cjs",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
@@ -12,9 +11,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "lint": "tsc -b --noEmit",
-    "electron:dev": "concurrently -k \"vite\" \"wait-on tcp:5173 && cross-env ELECTRON_RENDERER_URL=http://localhost:5173 electron .\"",
-    "electron:start": "npm run build && electron ."
+    "lint": "tsc -b --noEmit"
   },
   "dependencies": {
     "lucide-react": "^0.454.0",
@@ -30,15 +27,11 @@
     "@vitejs/plugin-react": "^4.3.2",
     "@vitest/coverage-v8": "^2.1.2",
     "autoprefixer": "^10.4.20",
-    "concurrently": "^9.0.1",
-    "cross-env": "^7.0.3",
-    "electron": "^32.1.2",
     "jsdom": "^25.0.1",
     "postcss": "^8.4.47",
     "tailwindcss": "^3.4.13",
     "typescript": "^5.6.2",
     "vite": "^5.4.8",
-    "vitest": "^2.1.2",
-    "wait-on": "^8.0.1"
+    "vitest": "^2.1.2"
   }
 }

@@ -13,17 +13,3 @@ body {
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   background: #18181b;
 }
-
-/* Electron frameless-window drag regions. Browsers ignore -webkit-app-region,
-   so these are harmless there. */
-.drag-region {
-  -webkit-app-region: drag;
-}
-
-.no-drag {
-  -webkit-app-region: no-drag;
-}
-
-button {
-  -webkit-app-region: no-drag;
-}

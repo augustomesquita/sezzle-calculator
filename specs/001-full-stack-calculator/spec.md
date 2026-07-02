@@ -6,18 +6,13 @@
 
 **Status**: Approved
 
-**Input**: User description: "Full-stack calculator app — React (Electron/TypeScript) frontend consuming a Go REST backend microservice. Basic + advanced arithmetic. Clean, testable, documented, Dockerized."
+**Input**: User description: "Full-stack calculator app — React + TypeScript frontend consuming a Go REST backend microservice. Basic + advanced arithmetic. Clean, testable, documented, Dockerized."
 
 ## Overview
 
-A desktop calculator whose arithmetic is computed by a stateless Go REST microservice.
-The frontend is a single React + TypeScript codebase that runs two ways from the **same
-build**:
-
-1. As a **native desktop app** via a thin Electron shell with custom window chrome
-   (frameless window; app-owned minimize / maximize / close controls).
-2. As a **browser SPA** served by nginx in Docker, so evaluators can run the whole system
-   (frontend + backend) with a single `docker compose up`.
+A calculator whose arithmetic is computed by a stateless Go REST microservice. The frontend is
+a React + TypeScript **browser SPA** served by nginx in Docker, so evaluators can run the whole
+system (frontend + backend) with a single `docker compose up`.
 
 The backend is the single source of truth for calculation and validation; the frontend
 performs lightweight pre-validation for UX only.
@@ -76,20 +71,21 @@ A user performs exponentiation, square root, and percentage.
 
 ---
 
-### User Story 4 - Native desktop chrome (Priority: P2)
+### User Story 4 - Responsive layout (Priority: P2)
 
-The desktop app presents a frameless window with custom minimize / maximize / close buttons
-and a draggable title bar, instead of the OS-default title bar.
+The calculator fills the viewport on small screens and is capped + centered as a calculator
+card on large screens, so it never stretches awkwardly on a wide desktop window.
 
-**Why this priority**: Explicit requirement inspired by the `hunt_analyzer` project.
+**Why this priority**: Basic mobile support is required and the UI must look right across
+window sizes.
 
-**Independent Test**: Launch Electron build; confirm no OS title bar, custom controls
-minimize/maximize/close the window, and the title region drags the window.
+**Independent Test**: Resize the browser from a phone width to a wide desktop width; confirm
+the calculator fills the small viewport and is centered/capped on the large one.
 
 **Acceptance Scenarios**:
 
-1. **Given** the desktop app, **When** it opens, **Then** the OS title bar is absent and custom controls are visible.
-2. **Given** the custom controls, **When** each is clicked, **Then** the window minimizes / toggles maximize / closes accordingly.
+1. **Given** a small (mobile) viewport, **When** the app loads, **Then** the calculator fills the available space.
+2. **Given** a large (desktop) viewport, **When** the app loads, **Then** the calculator is centered and size-capped rather than edge-to-edge.
 
 ---
 
@@ -130,9 +126,7 @@ perform a calculation end-to-end.
 - **FR-005**: Backend MUST reject division by zero, √ of negatives, and non-finite results without crashing.
 - **FR-006**: Frontend MUST call the backend for every arithmetic result (no client-side computation of the answer).
 - **FR-007**: Frontend MUST perform lightweight input pre-validation and display readable error messages for backend errors.
-- **FR-008**: Frontend MUST be responsive with basic mobile support (browser mode).
-- **FR-009**: Desktop build MUST present custom window chrome (frameless + app-owned minimize/maximize/close + draggable region).
-- **FR-010**: The same React codebase MUST power both the Electron desktop app and the browser SPA (no duplicated UI logic).
+- **FR-008**: Frontend MUST be responsive with basic mobile support, filling small viewports and capping/centering on large ones.
 - **FR-011**: Both layers MUST have unit tests covering key functionality, with a coverage report obtainable.
 - **FR-012**: The system MUST be runnable via a single Docker Compose command exposing frontend + backend together.
 - **FR-013**: Documentation MUST include setup, run instructions, API examples, design rationale, and a Mermaid architecture diagram.
@@ -158,5 +152,5 @@ perform a calculation end-to-end.
 
 - Percentage semantics: unary `percentage(x)` returns `x / 100` (e.g. `50 → 0.5`). Documented in README.
 - Numeric domain is IEEE-754 `float64`; results must be finite or the request is rejected.
-- Docker path serves the frontend as a browser SPA; Electron is the native desktop experience over the same build. Running literal Electron inside a container (xvfb/VNC) is explicitly out of scope.
+- The frontend is a browser SPA; nginx serves it and proxies `/api` to the backend in Docker.
 - Evaluators have Docker; local dev assumes Node.js (npm) and Go toolchains.

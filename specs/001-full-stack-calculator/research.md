@@ -50,37 +50,33 @@ for the brief and complicates the JSON contract.
 **Rationale**: Unambiguous and composable (user can then multiply). Documented explicitly in
 README to remove interpretation risk. Binary "X% of Y" is left out to keep operation arity clean.
 
-## D6. Electron + Docker reconciliation
+## D6. Frontend delivery: browser SPA served by nginx
 
-**Decision**: One React/Vite build. Electron (`frontend/electron/main.ts`) loads that build for
-the native desktop app with custom frameless chrome. Docker builds the same Vite output and
-serves it via nginx; nginx also reverse-proxies `/api` to the backend so the browser path needs
-no CORS. Running literal Electron inside a container is out of scope.
+**Decision**: The frontend is a React/Vite browser SPA. Docker builds the Vite output and serves
+it via nginx; nginx also reverse-proxies `/api` to the backend so the browser path needs no
+CORS. Evaluators run the whole system with one `docker compose up`.
 
-**Rationale**: Electron is a GUI runtime needing a display server; headless-in-Docker (xvfb +
-VNC) is fragile and slow and adds nothing for evaluation. Serving the identical SPA gives
-reviewers a one-command run while preserving the desktop experience for local use — and keeps a
-single UI codebase (FR-010, DRY).
+**Rationale**: A web SPA is the simplest thing that satisfies the brief and runs identically for
+every reviewer. (An earlier iteration wrapped the same build in an Electron desktop shell with
+custom window chrome; that was removed to keep the project web-only and dependency-light.)
 
-**Rejected**: Electron-in-Docker via xvfb/noVNC (fragile, heavy); duplicating UI for web (DRY
-violation).
+**Rejected**: Electron desktop shell — added a heavy toolchain and a display-server dependency
+for no evaluation benefit.
 
-## D7. TitleBar behaviour across runtimes
+## D7. Responsive layout
 
-**Decision**: `TitleBar` calls `window.desktop?.minimize()/maximize()/close()`; the preload
-bridge only exists in Electron. In the browser those are `undefined`, so the buttons become inert
-(or hidden). The draggable region uses CSS `-webkit-app-region: drag` which browsers ignore
-harmlessly.
+**Decision**: The calculator is centered in a size-capped card (`max-w-sm`, `max-h`) that grows
+to fill small viewports and stays a tidy card on large desktop windows.
 
-**Rationale**: Same component in both runtimes with no branching duplication; graceful
-degradation in the browser.
+**Rationale**: Fills phones (basic mobile support) without stretching awkwardly edge-to-edge on
+a wide monitor.
 
 ## D8. CORS strategy
 
 **Decision**: In Docker/browser, nginx proxies `/api` → backend (same-origin, no CORS needed).
-For local Electron/dev hitting the backend cross-origin, the backend enables permissive CORS via
-a small middleware. Backend base URL is injected via Vite env (`VITE_API_BASE_URL`), defaulting
-to a relative `/api/v1` (proxy) and overridable for dev.
+For local dev hitting the backend cross-origin, the backend enables permissive CORS via a small
+middleware. Backend base URL is injected via Vite env (`VITE_API_BASE_URL`), defaulting to a
+relative `/api/v1` (proxy) and overridable for dev.
 
 ## D9. Frontend package manager
 

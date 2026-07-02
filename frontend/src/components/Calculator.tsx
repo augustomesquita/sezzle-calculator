@@ -22,20 +22,18 @@ export default function Calculator({ calculate }: CalculatorProps) {
   } = useCalculator(calculate)
 
   return (
-    <main className="flex-1 flex bg-zinc-900">
-      <div className="w-full flex flex-col">
-        <Display value={state.display} error={state.error} loading={state.loading} />
-        <Keypad
-          disabled={state.loading}
-          onDigit={inputDigit}
-          onDecimal={inputDecimal}
-          onClear={clear}
-          onNegate={negate}
-          onBinary={chooseBinary}
-          onUnary={applyUnary}
-          onEquals={equals}
-        />
-      </div>
+    <main className="flex-1 flex flex-col bg-zinc-900">
+      <Display value={state.display} error={state.error} loading={state.loading} />
+      <Keypad
+        disabled={state.loading}
+        onDigit={inputDigit}
+        onDecimal={inputDecimal}
+        onClear={clear}
+        onNegate={negate}
+        onBinary={chooseBinary}
+        onUnary={applyUnary}
+        onEquals={equals}
+      />
     </main>
   )
 }

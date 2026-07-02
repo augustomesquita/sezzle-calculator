@@ -1,20 +1,9 @@
 import type { CalculationResult, OperationName, ApiErrorBody } from '../types'
 
-// Resolve the API base URL once:
-//  - explicit VITE_API_BASE_URL wins (local dev / custom deployments);
-//  - Electron's production build loads via file://, where a relative /api path
-//    cannot be proxied, so fall back to the backend's default local address;
-//  - otherwise use a relative path so the browser build works behind the nginx
-//    proxy with zero configuration.
-function resolveBaseUrl(): string {
-  if (import.meta.env.VITE_API_BASE_URL) return import.meta.env.VITE_API_BASE_URL
-  if (typeof window !== 'undefined' && window.location.protocol === 'file:') {
-    return 'http://localhost:8000/api/v1'
-  }
-  return '/api/v1'
-}
-
-const API_BASE_URL = resolveBaseUrl()
+// Base URL defaults to a relative path so the browser build works behind the
+// nginx proxy with zero configuration. Local dev / custom deployments can
+// override it via VITE_API_BASE_URL (e.g. http://localhost:8000/api/v1).
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? '/api/v1'
 
 // ApiError carries the backend's stable error code alongside a human message,
 // so the UI can show the message and, if needed, branch on the code.

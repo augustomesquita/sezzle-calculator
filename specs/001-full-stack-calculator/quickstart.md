@@ -20,20 +20,13 @@ go test ./... -cover       # unit tests + coverage summary
 go test ./... -coverprofile=coverage.out && go tool cover -func=coverage.out
 ```
 
-### Frontend (browser dev)
+### Frontend
 
 ```bash
 cd frontend
 npm ci
 npm run dev                # Vite dev server, proxies /api to :8000
-npm run test -- --coverage # Vitest + coverage
-```
-
-### Frontend (Electron desktop)
-
-```bash
-cd frontend
-npm run electron:dev       # Vite + Electron with custom frameless chrome
+npm run test:coverage      # Vitest + coverage
 ```
 
 ## Smoke test the API

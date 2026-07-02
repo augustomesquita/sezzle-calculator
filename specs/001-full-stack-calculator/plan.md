@@ -6,10 +6,9 @@
 
 ## Summary
 
-Build a stateless Go REST microservice that computes seven arithmetic operations and a single
-React + TypeScript frontend that runs as both an Electron desktop app (custom frameless chrome)
-and a browser SPA from the same build. Package the whole system so `docker compose up` starts
-backend + browser-served frontend together. Both layers unit-tested with coverage; documented
+Build a stateless Go REST microservice that computes seven arithmetic operations and a React +
+TypeScript browser SPA that consumes it. Package the whole system so `docker compose up` starts
+the backend + nginx-served frontend together. Both layers unit-tested with coverage; documented
 with a Mermaid architecture diagram.
 
 ## Technical Context
@@ -17,8 +16,8 @@ with a Mermaid architecture diagram.
 **Language/Version**: Go 1.22 (backend); TypeScript 5.x / React 18 (frontend); Node 20 (build).
 
 **Primary Dependencies**: Backend — Go stdlib only (`net/http` with 1.22 `ServeMux`
-method+path routing); no web framework. Frontend — React 18, Vite 5, Electron 30, lucide-react
-(icons), Vitest + React Testing Library, Tailwind CSS for styling.
+method+path routing); no web framework. Frontend — React 18, Vite 5, lucide-react (icons),
+Vitest + React Testing Library, Tailwind CSS for styling.
 
 **Storage**: None. The service is stateless; no persistence.
 
@@ -26,15 +25,15 @@ method+path routing); no web framework. Frontend — React 18, Vite 5, Electron 
 Vitest (`--coverage`, v8 provider) + React Testing Library; MSW or fetch mock for the API client.
 
 **Target Platform**: Backend — Linux container (also runs on Windows/macOS dev). Frontend —
-Chromium (Electron) + modern browsers. Docker via Compose.
+modern browsers. Docker via Compose.
 
-**Project Type**: Web application (separate `backend/` + `frontend/`) plus an Electron shell.
+**Project Type**: Web application (separate `backend/` + `frontend/`).
 
 **Performance Goals**: Interactive latency only; a calculation round-trip < 50 ms locally.
 Not throughput-bound.
 
-**Constraints**: No client-side arithmetic (backend authoritative). No duplicated UI logic
-between Electron and browser. All error results structured JSON; never emit `NaN`/`Inf`.
+**Constraints**: No client-side arithmetic (backend authoritative). Responsive layout across
+screen sizes. All error results structured JSON; never emit `NaN`/`Inf`.
 
 **Scale/Scope**: Single-user desktop / demo scale. 7 operations, 1 primary endpoint + health.
 
@@ -46,8 +45,8 @@ explicit gates. Self-imposed engineering gates applied instead:
 - **SOLID / Clean Code**: operations behind a strategy registry (Open-Closed — add an operation
   without touching the dispatcher). Single Responsibility per package (`calc` domain, `api`
   transport). Dependency inversion: handlers depend on a `Calculator` interface, not concretes.
-- **DRY**: one operation registry; one shared API client on the frontend used by both Electron
-  and browser; one React component tree for both runtimes.
+- **DRY**: one operation registry; one shared, typed API client on the frontend; presentational
+  components separated from state (keypad reducer).
 - **Testability**: pure domain functions (no I/O) → trivially unit-testable; transport tested via
   `httptest`; frontend logic (keypad reducer, API client) unit-tested in isolation.
 
@@ -88,24 +87,18 @@ backend/
 └── *_test.go                   # table-driven tests colocated per package
 
 frontend/
-├── electron/
-│   ├── main.ts                 # BrowserWindow frame:false, load build/dev URL
-│   ├── preload.ts              # contextBridge -> window.desktop (min/max/close)
-│   └── ipc/window.ts           # window control IPC handlers
 ├── src/
 │   ├── main.tsx                # React entry
-│   ├── App.tsx                 # composes TitleBar + Calculator
+│   ├── App.tsx                 # responsive card: TitleBar + Calculator
 │   ├── components/
-│   │   ├── TitleBar.tsx        # custom chrome; no-ops window controls in browser
+│   │   ├── TitleBar.tsx        # slim branded header
 │   │   ├── Calculator.tsx      # keypad + display
 │   │   ├── Display.tsx
 │   │   └── Keypad.tsx
 │   ├── hooks/useCalculator.ts  # keypad state machine (reducer)
-│   ├── lib/
-│   │   ├── api.ts              # typed calculate() client
-│   │   └── operations.ts       # shared op metadata (labels, arity)
+│   ├── lib/api.ts              # typed calculate() client
 │   ├── types.ts
-│   └── env.d.ts                # window.desktop typing
+│   └── env.d.ts                # vite env typing
 ├── index.html
 ├── vite.config.ts
 ├── package.json
@@ -119,10 +112,9 @@ frontend/Dockerfile            # multi-stage: vite build -> nginx serve
 README.md                       # setup, run, API examples, design, Mermaid diagram
 ```
 
-**Structure Decision**: Web-application layout (`backend/` + `frontend/`). The Electron shell
-lives inside `frontend/electron/` and loads the *same* Vite build that Docker serves via nginx,
-satisfying "no duplicated UI logic" (FR-010). Backend uses Go's standard `internal/` layering
-with a clear domain (`calc`) / transport (`api`) split.
+**Structure Decision**: Web-application layout (`backend/` + `frontend/`). The frontend is a
+Vite-built browser SPA that Docker serves via nginx (which also proxies `/api`). Backend uses
+Go's standard `internal/` layering with a clear domain (`calc`) / transport (`api`) split.
 
 ## Phase 0 — Research (see research.md)
 

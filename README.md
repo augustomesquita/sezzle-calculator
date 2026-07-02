@@ -1,10 +1,8 @@
 # Full-Stack Calculator
 
 A calculator whose arithmetic is computed by a stateless **Go REST microservice**, with a
-**React + TypeScript** frontend that runs two ways from a *single build*:
-
-- a **native desktop app** (Electron) with custom frameless window chrome, and
-- a **browser SPA** served by nginx so the whole system runs with one Docker command.
+**React + TypeScript** web frontend (a browser SPA) that consumes the API. The whole system
+runs with a single Docker command.
 
 The backend is the single source of truth for calculation and validation; the frontend never
 computes an answer locally.
@@ -28,19 +26,18 @@ computes an answer locally.
 
 ## Architecture
 
-The same React/Vite bundle powers both runtimes. In Docker, nginx serves that bundle and
-reverse-proxies `/api` to the Go service, so the browser sees a single same-origin host (no
-CORS). The Electron desktop app loads the same bundle and talks to the backend directly.
+In Docker, nginx serves the built SPA and reverse-proxies `/api` to the Go service, so the
+browser sees a single same-origin host (no CORS). The backend keeps all arithmetic and
+validation.
 
 ```mermaid
 flowchart TD
-    User(["User"])
+    User(["User (browser)"])
 
-    subgraph Frontend["Frontend — one React + TypeScript codebase"]
+    subgraph Frontend["Frontend — React + TypeScript SPA"]
         direction TB
-        React["React SPA<br/>(TitleBar · Display · Keypad)<br/>useCalculator + typed API client"]
-        Electron["Electron shell<br/>frame:false + preload bridge<br/>(minimize / maximize / close)"]
         Nginx["nginx<br/>serves SPA · proxies /api"]
+        React["React SPA<br/>(TitleBar · Display · Keypad)<br/>useCalculator + typed API client"]
     end
 
     subgraph Backend["Backend — Go REST microservice (stateless)"]
@@ -51,11 +48,9 @@ flowchart TD
         Ops["Operations<br/>add · subtract · multiply · divide<br/>power · sqrt · percentage"]
     end
 
-    User -->|desktop| Electron
-    User -->|browser| Nginx
-    Electron -->|renders| React
+    User -->|opens| Nginx
     Nginx -->|serves| React
-    React -->|"POST /api/v1/calculate"| API
+    React -->|"POST /api/v1/calculate"| Nginx
     Nginx -->|"proxy /api → :8000"| API
     API --> Calc --> Registry --> Ops
     Ops -->|result or DomainError| API
@@ -68,10 +63,12 @@ flowchart TD
 sequenceDiagram
     participant U as User
     participant R as React (useCalculator)
+    participant N as nginx
     participant B as Go API
     participant C as Calculator
     U->>R: taps 7 × 6 =
-    R->>B: POST /api/v1/calculate {operation:"multiply", operands:[7,6]}
+    R->>N: POST /api/v1/calculate {operation:"multiply", operands:[7,6]}
+    N->>B: proxy → :8000
     B->>C: Calculate("multiply", [7,6])
     C-->>B: 42
     B-->>R: 200 {result: 42}
@@ -87,9 +84,8 @@ sequenceDiagram
 - **Robust validation & errors**: division by zero, √ of a negative, non-finite results,
   wrong operand counts, malformed JSON, unknown operations — all return a structured JSON
   error and never crash either layer.
-- **Custom desktop chrome**: frameless Electron window with app-owned minimize / maximize /
-  close buttons and a draggable title bar (inspired by the `hunt_analyzer` project).
-- **Responsive UI** with basic mobile support in the browser.
+- **Responsive UI**: on small screens the calculator fills the viewport; on large screens it
+  is capped and centered as a calculator card (doesn't stretch edge-to-edge).
 - **One-command Docker run** for evaluators.
 - **Unit tests + coverage** on both layers.
 
@@ -100,8 +96,7 @@ sequenceDiagram
 | Layer | Choice | Why |
 |-------|--------|-----|
 | Backend | Go 1.22, stdlib `net/http` (1.22 `ServeMux`) | Zero third-party deps; idiomatic; enough for a 2-route service |
-| Frontend | React 18 + TypeScript, Vite 5, Tailwind | Fast, typed, single build for web + desktop |
-| Desktop | Electron 32 (custom frameless chrome) | Native shell over the same React build |
+| Frontend | React 18 + TypeScript, Vite 5, Tailwind | Fast, typed, responsive SPA |
 | Serving | nginx (Docker) | Serves SPA + same-origin API proxy |
 | Tests | Go `testing` + `httptest`; Vitest + React Testing Library | Table-driven backend; behavior-level frontend |
 
@@ -136,7 +131,7 @@ cd backend
 go run ./cmd/server          # listens on :8000  (override with PORT=xxxx)
 ```
 
-### Frontend — browser
+### Frontend
 
 ```bash
 cd frontend
@@ -144,18 +139,8 @@ npm ci
 npm run dev                  # Vite dev server on :5173, proxies /api → :8000
 ```
 
-Open <http://localhost:5173>.
-
-### Frontend — Electron desktop
-
-```bash
-cd frontend
-npm install                  # first run downloads the Electron binary
-npm run electron:dev         # Vite + Electron with custom frameless chrome
-```
-
-`npm run electron:start` builds the SPA and runs it in Electron from disk (start the backend
-first; the desktop build defaults to `http://localhost:8000/api/v1`).
+Open <http://localhost:5173>. The dev server proxies `/api` to the backend (override the
+target with `VITE_API_PROXY_TARGET`).
 
 ---
 
@@ -259,9 +244,8 @@ npm run test                 # run once
 npm run test:coverage        # coverage report (text + HTML in coverage/)
 ```
 
-Current: **27 tests**, **~96%** statements. The pure keypad reducer, the API client, the
-`TitleBar` bridge, and full user flows (multiply, chained ops, divide-by-zero recovery,
-unary √, clear) are covered.
+Current: **25 tests**, **~96%** statements. The pure keypad reducer, the API client, and full
+user flows (multiply, chained ops, divide-by-zero recovery, unary √, clear) are covered.
 
 ---
 
@@ -274,7 +258,6 @@ backend/
   internal/api/               transport: router, handler, dto, middleware, response
   Dockerfile                  multi-stage static build → alpine + healthcheck
 frontend/
-  electron/                   main.cjs, preload.cjs, ipc/window.cjs (custom chrome)
   src/
     components/               TitleBar, Calculator, Display, Keypad
     hooks/                    useCalculator (+ pure calculatorReducer)
@@ -300,12 +283,10 @@ PROMPTS.md                    AI prompts used to build this
 - **float64 with a finite-result guard.** Matches JSON/JS numerics; overflow or undefined math
   becomes a clean `NON_FINITE_RESULT` error instead of leaking `NaN`/`Inf` into JSON.
 - **Percentage semantics**: `percentage(x) = x / 100` (so `50 → 0.5`).
-- **One UI codebase for two runtimes.** Electron and the browser render the same React tree;
-  window controls call `window.desktop?.…`, which is present only under Electron and no-ops in
-  the browser (graceful degradation, no duplication).
-- **Docker serves the browser build.** Electron needs a display server, so running it headless
-  in a container (xvfb/VNC) is intentionally out of scope; evaluators get a one-command browser
-  experience while the desktop app remains available locally.
+- **Same-origin in Docker.** nginx serves the SPA and proxies `/api` to the backend, so the
+  browser needs no CORS; the backend still enables permissive CORS for direct/local dev use.
+- **Responsive layout.** The calculator fills small viewports and is capped + centered on large
+  ones, so it never stretches awkwardly on a wide desktop window.
 
 The full rationale lives in
 [`specs/001-full-stack-calculator/`](./specs/001-full-stack-calculator/) (spec, plan, research,

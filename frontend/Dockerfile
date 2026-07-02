@@ -4,9 +4,6 @@
 FROM node:20-alpine AS build
 WORKDIR /app
 
-# Electron's binary is irrelevant to the web build; skip its large download.
-ENV ELECTRON_SKIP_BINARY_DOWNLOAD=1
-
 # Install deps from the lockfile first for cache-friendly layers.
 COPY package.json package-lock.json ./
 RUN npm ci
