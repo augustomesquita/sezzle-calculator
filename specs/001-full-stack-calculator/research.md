@@ -57,11 +57,10 @@ it via nginx; nginx also reverse-proxies `/api` to the backend so the browser pa
 CORS. Evaluators run the whole system with one `docker compose up`.
 
 **Rationale**: A web SPA is the simplest thing that satisfies the brief and runs identically for
-every reviewer. (An earlier iteration wrapped the same build in an Electron desktop shell with
-custom window chrome; that was removed to keep the project web-only and dependency-light.)
+every reviewer, with no extra toolchain.
 
-**Rejected**: Electron desktop shell — added a heavy toolchain and a display-server dependency
-for no evaluation benefit.
+**Rejected**: bundling the SPA as a native desktop app — a heavy toolchain and a display-server
+dependency for no evaluation benefit.
 
 ## D7. Responsive layout
 

@@ -21,7 +21,7 @@ Before coding, the agent surfaced the load-bearing decisions. Answers used:
 
 | Decision | Choice | Rationale |
 |----------|--------|-----------|
-| Frontend delivery | **Browser SPA served by nginx** | One-command Docker run; identical for every reviewer (an initial Electron desktop shell was later removed — see follow-up prompts) |
+| Frontend delivery | **Browser SPA served by nginx** | One-command Docker run; identical for every reviewer |
 | Calculator UX | **Classic keypad** | Most intuitive; each op round-trips to the backend |
 | API shape | **Single `POST /api/v1/calculate {operation, operands[]}`** | Uniform for unary/binary; Open-Closed |
 | Frontend package manager | **npm** | Universal for reviewers; clean Docker caching |
@@ -52,14 +52,9 @@ Paraphrased instructions given to the agent, in order:
    clicks, live backend round-trips, division-by-zero error path) and the local Vite dev flow.
 8. "Make the calculator responsive so a large window doesn't stretch it edge-to-edge." →
    centered, size-capped card that still fills small/mobile viewports.
-9. "Remove Electron; make the frontend web-only." → deleted the Electron shell, the desktop
-   bridge, and the custom window controls; the frontend is now a plain browser SPA.
 
 ## Notes
 
-- An earlier iteration wrapped the same React build in an Electron desktop shell (custom
-  frameless chrome, patterned on the `hunt_analyzer` project); it was later removed at the
-  user's request, leaving a web-only SPA.
 - The agent ran the backend tests inside a `golang:1.22-alpine` container (no local Go
   toolchain) and the frontend tests locally with Vitest.
 - Every layer was verified before moving on: `go test`/`gofmt`/`go vet`, `tsc`, `vitest`, a
