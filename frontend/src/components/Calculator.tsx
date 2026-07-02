@@ -1,4 +1,5 @@
 import { useCalculator } from '../hooks/useCalculator'
+import { selectMainDisplay } from '../hooks/calculatorReducer'
 import type { calculate } from '../lib/api'
 import Display from './Display'
 import Keypad from './Keypad'
@@ -23,7 +24,12 @@ export default function Calculator({ calculate }: CalculatorProps) {
 
   return (
     <main className="flex-1 flex flex-col bg-card">
-      <Display value={state.display} error={state.error} loading={state.loading} />
+      <Display
+        main={selectMainDisplay(state)}
+        history={state.history}
+        error={state.error}
+        loading={state.loading}
+      />
       <Keypad
         disabled={state.loading}
         onDigit={inputDigit}

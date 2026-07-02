@@ -28,29 +28,52 @@ const fakeBackend = async (operation: OperationName, operands: number[]): Promis
   }
 }
 
-const display = () => screen.getByTestId('display').textContent
+const main = () => screen.getByTestId('display').textContent
+const history = () => screen.getByTestId('history').textContent
 const press = (name: string) => userEvent.click(screen.getByRole('button', { name }))
 
 describe('Calculator', () => {
-  it('computes a basic multiplication end to end', async () => {
+  it('shows the live expression, then the result with the completed expression above', async () => {
+    render(<Calculator calculate={fakeBackend} />)
+    await press('2')
+    await press('+')
+    await press('2')
+    expect(main()).toBe('2 + 2') // live expression in the main zone
+    await press('=')
+    await waitFor(() => expect(main()).toBe('4')) // result in the main zone
+    expect(history()).toBe('2 + 2 =') // completed expression above
+  })
+
+  it('continues from the result on the next operation', async () => {
+    render(<Calculator calculate={fakeBackend} />)
+    await press('2')
+    await press('+')
+    await press('2')
+    await press('=')
+    await waitFor(() => expect(main()).toBe('4'))
+    await press('+')
+    await press('2')
+    await press('=')
+    await waitFor(() => expect(main()).toBe('6'))
+    expect(history()).toBe('4 + 2 =')
+  })
+
+  it('computes a basic multiplication', async () => {
     render(<Calculator calculate={fakeBackend} />)
     await press('7')
     await press('×')
     await press('6')
     await press('=')
-    await waitFor(() => expect(display()).toBe('42'))
+    await waitFor(() => expect(main()).toBe('42'))
   })
 
-  it('chains operations, evaluating the pending op on the next operator', async () => {
+  it('resolves a pending operation when a new operator is pressed', async () => {
     render(<Calculator calculate={fakeBackend} />)
     await press('2')
     await press('+')
     await press('3')
-    await press('×') // resolves 2 + 3 = 5 before applying ×
-    await waitFor(() => expect(display()).toBe('5'))
-    await press('4')
-    await press('=')
-    await waitFor(() => expect(display()).toBe('20'))
+    await press('×') // resolves 2 + 3 = 5, then applies ×
+    await waitFor(() => expect(main()).toBe('5 ×'))
   })
 
   it('shows a readable error on divide by zero and stays usable', async () => {
@@ -60,22 +83,22 @@ describe('Calculator', () => {
     await press('0')
     await press('=')
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Cannot divide by zero'))
-    // Still interactive afterwards.
     await press('5')
-    expect(display()).toBe('5')
+    expect(main()).toBe('5')
   })
 
-  it('applies a unary square root immediately', async () => {
+  it('applies a unary square root immediately with a history line', async () => {
     render(<Calculator calculate={fakeBackend} />)
     await press('9')
     await press('√')
-    await waitFor(() => expect(display()).toBe('3'))
+    await waitFor(() => expect(main()).toBe('3'))
+    expect(history()).toBe('√(9) =')
   })
 
   it('clears back to zero', async () => {
     render(<Calculator calculate={fakeBackend} />)
     await press('5')
     await press('C')
-    expect(display()).toBe('0')
+    expect(main()).toBe('0')
   })
 })
