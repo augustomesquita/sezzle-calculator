@@ -151,4 +151,22 @@ describe('Calculator', () => {
     await press('C')
     expect(main()).toBe('0')
   })
+
+  it('supports keyboard input including operators and Enter', async () => {
+    render(<Calculator calculate={fakeBackend} />)
+    await userEvent.keyboard('5*3')
+    expect(main()).toBe('5 × 3')
+    await userEvent.keyboard('{Enter}')
+    await waitFor(() => expect(main()).toBe('15'))
+  })
+
+  it('supports Backspace and Escape from the keyboard', async () => {
+    render(<Calculator calculate={fakeBackend} />)
+    await userEvent.keyboard('12')
+    expect(main()).toBe('12')
+    await userEvent.keyboard('{Backspace}')
+    expect(main()).toBe('1')
+    await userEvent.keyboard('{Escape}')
+    expect(main()).toBe('0')
+  })
 })

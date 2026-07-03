@@ -60,6 +60,7 @@ export const initialState: CalculatorState = {
 export type CalculatorAction =
   | { type: 'DIGIT'; digit: string }
   | { type: 'DECIMAL' }
+  | { type: 'BACKSPACE' }
   | { type: 'CLEAR' }
   | { type: 'NEGATE' }
   | { type: 'SET_PENDING'; operator: OperationName; previous: number }
@@ -93,6 +94,14 @@ export function reducer(state: CalculatorState, action: CalculatorAction): Calcu
       }
       if (state.entry.includes('.')) return state
       return { ...state, entry: state.entry + '.', percentLabel: null, error: null }
+    }
+
+    case 'BACKSPACE': {
+      // Only edits a number being typed; ignore while showing a result/operator.
+      if (state.overwrite) return state
+      const isShort = state.entry.length <= 1 || (state.entry.length === 2 && state.entry.startsWith('-'))
+      const trimmed = isShort ? '0' : state.entry.slice(0, -1)
+      return { ...state, entry: trimmed, overwrite: trimmed === '0', percentLabel: null, error: null }
     }
 
     case 'NEGATE': {

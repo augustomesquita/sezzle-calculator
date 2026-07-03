@@ -86,6 +86,9 @@ sequenceDiagram
   error and never crash either layer.
 - **Responsive UI**: on small screens the calculator fills the viewport; on large screens it
   is capped and centered as a calculator card (doesn't stretch edge-to-edge).
+- **Keyboard support** (including the numeric keypad): digits, `+ − * /`, `^`, `%`, `.`,
+  `Enter`/`=`, `Backspace`, `Esc` (clear).
+- **Light / dark themes** with the Sezzle palette, toggled from the header and persisted.
 - **One-command Docker run** for evaluators.
 - **Unit tests + coverage** on both layers.
 

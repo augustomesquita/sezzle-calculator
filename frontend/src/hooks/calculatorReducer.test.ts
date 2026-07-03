@@ -32,6 +32,19 @@ describe('calculatorReducer', () => {
     expect(s.entry).toBe('3.')
   })
 
+  it('deletes the last character on BACKSPACE', () => {
+    let s = reducer(state({ entry: '12', overwrite: false }), { type: 'BACKSPACE' })
+    expect(s.entry).toBe('1')
+    s = reducer(s, { type: 'BACKSPACE' })
+    expect(s.entry).toBe('0')
+    expect(s.overwrite).toBe(true)
+  })
+
+  it('ignores BACKSPACE while showing a result (overwrite)', () => {
+    const s = reducer(state({ entry: '42', overwrite: true }), { type: 'BACKSPACE' })
+    expect(s.entry).toBe('42')
+  })
+
   it('toggles sign with NEGATE', () => {
     let s = reducer(state({ entry: '5', overwrite: false }), { type: 'NEGATE' })
     expect(s.entry).toBe('-5')

@@ -29,6 +29,7 @@ export function useCalculator(calculate: CalculateFn = defaultCalculate) {
 
   const inputDigit = useCallback((digit: string) => dispatch({ type: 'DIGIT', digit }), [])
   const inputDecimal = useCallback(() => dispatch({ type: 'DECIMAL' }), [])
+  const backspace = useCallback(() => dispatch({ type: 'BACKSPACE' }), [])
   const clear = useCallback(() => dispatch({ type: 'CLEAR' }), [])
   const negate = useCallback(() => dispatch({ type: 'NEGATE' }), [])
 
@@ -140,6 +141,7 @@ export function useCalculator(calculate: CalculateFn = defaultCalculate) {
     state,
     inputDigit,
     inputDecimal,
+    backspace,
     clear,
     negate,
     chooseBinary,
