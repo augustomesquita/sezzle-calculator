@@ -49,7 +49,7 @@ describe('calculatorReducer', () => {
   it('RESULT shows the value and records the history line', () => {
     const s = reducer(
       state({ operator: 'add', previous: 2, loading: true }),
-      { type: 'RESULT', value: 4, history: '2 + 2 =' },
+      { type: 'RESULT', value: 4, history: '2 + 2 =', repeatOp: 'add', repeatOperand: 2 },
     )
     expect(s.entry).toBe('4')
     expect(s.history).toBe('2 + 2 =')

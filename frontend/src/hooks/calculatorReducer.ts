@@ -36,6 +36,12 @@ export interface CalculatorState {
   error: string | null
   /** True while a request is in flight. */
   loading: boolean
+  /**
+   * The operation + right operand of the last evaluation, so pressing "=" again
+   * repeats it (Google behaviour: 2 + 3 = 5, = → 8, = → 11).
+   */
+  repeatOp: OperationName | null
+  repeatOperand: number | null
 }
 
 export const initialState: CalculatorState = {
@@ -47,6 +53,8 @@ export const initialState: CalculatorState = {
   history: '',
   error: null,
   loading: false,
+  repeatOp: null,
+  repeatOperand: null,
 }
 
 export type CalculatorAction =
@@ -56,7 +64,7 @@ export type CalculatorAction =
   | { type: 'NEGATE' }
   | { type: 'SET_PENDING'; operator: OperationName; previous: number }
   | { type: 'LOADING' }
-  | { type: 'RESULT'; value: number; history: string }
+  | { type: 'RESULT'; value: number; history: string; repeatOp: OperationName; repeatOperand: number }
   | { type: 'UNARY_RESULT'; value: number; history: string }
   | { type: 'PERCENT'; value: number; label: string }
   | { type: 'ERROR'; message: string }
@@ -65,7 +73,15 @@ export function reducer(state: CalculatorState, action: CalculatorAction): Calcu
   switch (action.type) {
     case 'DIGIT': {
       if (state.overwrite) {
-        return { ...state, entry: action.digit, overwrite: false, percentLabel: null, error: null }
+        return {
+          ...state,
+          entry: action.digit,
+          overwrite: false,
+          percentLabel: null,
+          error: null,
+          repeatOp: null,
+          repeatOperand: null,
+        }
       }
       const next = state.entry === '0' ? action.digit : state.entry + action.digit
       return { ...state, entry: next, percentLabel: null, error: null }
@@ -93,6 +109,8 @@ export function reducer(state: CalculatorState, action: CalculatorAction): Calcu
         overwrite: true,
         percentLabel: null,
         error: null,
+        repeatOp: null,
+        repeatOperand: null,
       }
 
     case 'LOADING':
@@ -109,6 +127,8 @@ export function reducer(state: CalculatorState, action: CalculatorAction): Calcu
         history: action.history,
         loading: false,
         error: null,
+        repeatOp: action.repeatOp,
+        repeatOperand: action.repeatOperand,
       }
 
     case 'UNARY_RESULT':
@@ -123,6 +143,8 @@ export function reducer(state: CalculatorState, action: CalculatorAction): Calcu
         history: action.history || state.history,
         loading: false,
         error: null,
+        repeatOp: null,
+        repeatOperand: null,
       }
 
     case 'PERCENT':
@@ -149,6 +171,8 @@ export function reducer(state: CalculatorState, action: CalculatorAction): Calcu
         overwrite: true,
         percentLabel: null,
         loading: false,
+        repeatOp: null,
+        repeatOperand: null,
       }
 
     case 'CLEAR':

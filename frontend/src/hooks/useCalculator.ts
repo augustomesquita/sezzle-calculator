@@ -41,11 +41,12 @@ export function useCalculator(calculate: CalculateFn = defaultCalculate) {
     async (operator: OperationName) => {
       if (state.operator && state.previous !== null && !state.overwrite) {
         const left = state.previous
+        const right = currentValue()
         const history = historyLine(left, state.operator, state)
         dispatch({ type: 'LOADING' })
         try {
-          const value = await calculate(state.operator, [left, currentValue()])
-          dispatch({ type: 'RESULT', value, history })
+          const value = await calculate(state.operator, [left, right])
+          dispatch({ type: 'RESULT', value, history, repeatOp: state.operator, repeatOperand: right })
           dispatch({ type: 'SET_PENDING', operator, previous: value })
         } catch (err) {
           dispatch({ type: 'ERROR', message: errorMessage(err) })
@@ -100,19 +101,40 @@ export function useCalculator(calculate: CalculateFn = defaultCalculate) {
     }
   }, [state.operator, state.previous, state.entry, calculate])
 
-  // Equals resolves a pending binary operation using the current entry and
-  // records the completed expression in the history line.
+  // Equals resolves a pending binary operation using the current entry, or —
+  // when there is no pending op — repeats the last operation (Google behaviour:
+  // 2 + 3 = 5, = → 8, = → 11). It records the completed expression in history.
   const equals = useCallback(async () => {
-    if (state.operator === null || state.previous === null) return
-    const history = historyLine(state.previous, state.operator, state)
+    let left: number
+    let operator: OperationName
+    let right: number
+    let history: string
+
+    if (state.operator !== null && state.previous !== null) {
+      left = state.previous
+      operator = state.operator
+      right = currentValue()
+      history = historyLine(left, operator, state)
+    } else if (state.repeatOp !== null && state.repeatOperand !== null) {
+      left = currentValue()
+      operator = state.repeatOp
+      right = state.repeatOperand
+      history =
+        operator === 'power'
+          ? `${formatNumber(left)}${toSuperscript(formatNumber(right))} =`
+          : `${formatNumber(left)} ${OPERATION_SYMBOLS[operator]} ${formatNumber(right)} =`
+    } else {
+      return
+    }
+
     dispatch({ type: 'LOADING' })
     try {
-      const value = await calculate(state.operator, [state.previous, currentValue()])
-      dispatch({ type: 'RESULT', value, history })
+      const value = await calculate(operator, [left, right])
+      dispatch({ type: 'RESULT', value, history, repeatOp: operator, repeatOperand: right })
     } catch (err) {
       dispatch({ type: 'ERROR', message: errorMessage(err) })
     }
-  }, [state.operator, state.previous, state.entry, state.percentLabel, calculate])
+  }, [state.operator, state.previous, state.entry, state.percentLabel, state.repeatOp, state.repeatOperand, calculate])
 
   return {
     state,

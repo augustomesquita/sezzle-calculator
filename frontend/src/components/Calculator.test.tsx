@@ -58,6 +58,20 @@ describe('Calculator', () => {
     expect(history()).toBe('4 + 2 =')
   })
 
+  it('repeats the last operation on subsequent = presses (Google-style)', async () => {
+    render(<Calculator calculate={fakeBackend} />)
+    await press('2')
+    await press('+')
+    await press('3')
+    await press('=')
+    await waitFor(() => expect(main()).toBe('5'))
+    await press('=')
+    await waitFor(() => expect(main()).toBe('8')) // 5 + 3
+    await press('=')
+    await waitFor(() => expect(main()).toBe('11')) // 8 + 3
+    expect(history()).toBe('8 + 3 =')
+  })
+
   it('computes a basic multiplication', async () => {
     render(<Calculator calculate={fakeBackend} />)
     await press('7')
