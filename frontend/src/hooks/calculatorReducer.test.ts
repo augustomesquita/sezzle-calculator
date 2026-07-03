@@ -85,6 +85,28 @@ describe('calculatorReducer', () => {
   })
 })
 
+describe('PERCENT', () => {
+  it('stores the effective value and remembers the typed label', () => {
+    const s = reducer(
+      state({ entry: '10', previous: 100, operator: 'subtract', loading: true }),
+      { type: 'PERCENT', value: 10, label: '10' },
+    )
+    expect(s.entry).toBe('10') // effective right operand
+    expect(s.percentLabel).toBe('10')
+    expect(s.operator).toBe('subtract') // pending op preserved
+    expect(s.loading).toBe(false)
+  })
+
+  it('a subsequent digit clears the percent label', () => {
+    let s = reducer(
+      state({ entry: '10', previous: 100, operator: 'subtract', percentLabel: '10' }),
+      { type: 'DIGIT', digit: '5' },
+    )
+    expect(s.percentLabel).toBeNull()
+    expect(s.entry).toBe('5')
+  })
+})
+
 describe('selectMainDisplay', () => {
   it('shows the entry when no operation is pending', () => {
     expect(selectMainDisplay(state({ entry: '42' }))).toBe('42')
@@ -98,6 +120,14 @@ describe('selectMainDisplay', () => {
     expect(
       selectMainDisplay(state({ entry: '3', previous: 2, operator: 'add', overwrite: false })),
     ).toBe('2 + 3')
+  })
+
+  it('renders the right operand as a percentage when applied', () => {
+    expect(
+      selectMainDisplay(
+        state({ entry: '10', previous: 100, operator: 'subtract', overwrite: true, percentLabel: '10' }),
+      ),
+    ).toBe('100 − 10%')
   })
 })
 

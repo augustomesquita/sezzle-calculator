@@ -76,6 +76,18 @@ describe('Calculator', () => {
     await waitFor(() => expect(main()).toBe('5 ×'))
   })
 
+  it('renders exponentiation as a superscript with a box placeholder', async () => {
+    render(<Calculator calculate={fakeBackend} />)
+    await press('2')
+    await press('xʸ')
+    expect(main()).toBe('2▫') // empty exponent placeholder
+    await press('2')
+    expect(main()).toBe('2²') // exponent as superscript
+    await press('=')
+    await waitFor(() => expect(main()).toBe('4'))
+    expect(history()).toBe('2² =')
+  })
+
   it('shows a readable error on divide by zero and stays usable', async () => {
     render(<Calculator calculate={fakeBackend} />)
     await press('8')
@@ -85,6 +97,30 @@ describe('Calculator', () => {
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Cannot divide by zero'))
     await press('5')
     expect(main()).toBe('5')
+  })
+
+  it('applies a contextual percentage of the left operand (100 - 10% = 90)', async () => {
+    render(<Calculator calculate={fakeBackend} />)
+    await press('1')
+    await press('0')
+    await press('0')
+    await press('−')
+    await press('1')
+    await press('0')
+    await press('%')
+    await waitFor(() => expect(main()).toBe('100 − 10%'))
+    await press('=')
+    await waitFor(() => expect(main()).toBe('90'))
+    expect(history()).toBe('100 − 10% =')
+  })
+
+  it('applies a standalone percentage (50% = 0.5)', async () => {
+    render(<Calculator calculate={fakeBackend} />)
+    await press('5')
+    await press('0')
+    await press('%')
+    await waitFor(() => expect(main()).toBe('0.5'))
+    expect(history()).toBe('50% =')
   })
 
   it('applies a unary square root immediately with a history line', async () => {

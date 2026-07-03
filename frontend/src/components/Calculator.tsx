@@ -19,6 +19,7 @@ export default function Calculator({ calculate }: CalculatorProps) {
     negate,
     chooseBinary,
     applyUnary,
+    applyPercent,
     equals,
   } = useCalculator(calculate)
 
@@ -38,6 +39,7 @@ export default function Calculator({ calculate }: CalculatorProps) {
         onNegate={negate}
         onBinary={chooseBinary}
         onUnary={applyUnary}
+        onPercent={applyPercent}
         onEquals={equals}
       />
     </main>

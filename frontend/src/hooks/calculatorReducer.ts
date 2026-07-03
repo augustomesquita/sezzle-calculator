@@ -16,7 +16,7 @@ export const OPERATION_SYMBOLS: Record<OperationName, string> = {
 }
 
 export interface CalculatorState {
-  /** The number currently being typed, or the last result. */
+  /** The number currently being typed, or the effective right operand / result. */
   entry: string
   /** Stored left-hand operand for a pending binary operation. */
   previous: number | null
@@ -24,6 +24,12 @@ export interface CalculatorState {
   operator: OperationName | null
   /** When true, the next digit starts a fresh entry (replaces the entry). */
   overwrite: boolean
+  /**
+   * When a percentage was applied to the current right operand, this holds the
+   * originally typed number (e.g. "10") so the expression can render it as
+   * "10%" while `entry` holds the computed effective value.
+   */
+  percentLabel: string | null
   /** The completed-expression line shown above the main zone (e.g. "2 + 2 ="). */
   history: string
   /** Last error message, or null. */
@@ -37,6 +43,7 @@ export const initialState: CalculatorState = {
   previous: null,
   operator: null,
   overwrite: true,
+  percentLabel: null,
   history: '',
   error: null,
   loading: false,
@@ -51,30 +58,31 @@ export type CalculatorAction =
   | { type: 'LOADING' }
   | { type: 'RESULT'; value: number; history: string }
   | { type: 'UNARY_RESULT'; value: number; history: string }
+  | { type: 'PERCENT'; value: number; label: string }
   | { type: 'ERROR'; message: string }
 
 export function reducer(state: CalculatorState, action: CalculatorAction): CalculatorState {
   switch (action.type) {
     case 'DIGIT': {
       if (state.overwrite) {
-        return { ...state, entry: action.digit, overwrite: false, error: null }
+        return { ...state, entry: action.digit, overwrite: false, percentLabel: null, error: null }
       }
       const next = state.entry === '0' ? action.digit : state.entry + action.digit
-      return { ...state, entry: next, error: null }
+      return { ...state, entry: next, percentLabel: null, error: null }
     }
 
     case 'DECIMAL': {
       if (state.overwrite) {
-        return { ...state, entry: '0.', overwrite: false, error: null }
+        return { ...state, entry: '0.', overwrite: false, percentLabel: null, error: null }
       }
       if (state.entry.includes('.')) return state
-      return { ...state, entry: state.entry + '.', error: null }
+      return { ...state, entry: state.entry + '.', percentLabel: null, error: null }
     }
 
     case 'NEGATE': {
       if (state.entry === '0') return state
       const negated = state.entry.startsWith('-') ? state.entry.slice(1) : '-' + state.entry
-      return { ...state, entry: negated }
+      return { ...state, entry: negated, percentLabel: null }
     }
 
     case 'SET_PENDING':
@@ -83,6 +91,7 @@ export function reducer(state: CalculatorState, action: CalculatorAction): Calcu
         operator: action.operator,
         previous: action.previous,
         overwrite: true,
+        percentLabel: null,
         error: null,
       }
 
@@ -96,6 +105,7 @@ export function reducer(state: CalculatorState, action: CalculatorAction): Calcu
         previous: null,
         operator: null,
         overwrite: true,
+        percentLabel: null,
         history: action.history,
         loading: false,
         error: null,
@@ -109,7 +119,21 @@ export function reducer(state: CalculatorState, action: CalculatorAction): Calcu
         ...state,
         entry: formatNumber(action.value),
         overwrite: true,
+        percentLabel: null,
         history: action.history || state.history,
+        loading: false,
+        error: null,
+      }
+
+    case 'PERCENT':
+      // Percentage applied to the right operand of a pending binary op: keep the
+      // pending op, store the computed effective value in entry, and remember
+      // the typed number so the expression renders "<typed>%".
+      return {
+        ...state,
+        entry: formatNumber(action.value),
+        percentLabel: action.label,
+        overwrite: true,
         loading: false,
         error: null,
       }
@@ -123,6 +147,7 @@ export function reducer(state: CalculatorState, action: CalculatorAction): Calcu
         previous: null,
         operator: null,
         overwrite: true,
+        percentLabel: null,
         loading: false,
       }
 
@@ -134,15 +159,49 @@ export function reducer(state: CalculatorState, action: CalculatorAction): Calcu
   }
 }
 
+/** Placeholder shown for the exponent before it is typed (Google-style box). */
+export const EXPONENT_PLACEHOLDER = '▫'
+
+const SUPERSCRIPT: Record<string, string> = {
+  '0': '⁰',
+  '1': '¹',
+  '2': '²',
+  '3': '³',
+  '4': '⁴',
+  '5': '⁵',
+  '6': '⁶',
+  '7': '⁷',
+  '8': '⁸',
+  '9': '⁹',
+  '-': '⁻',
+  '.': '·',
+}
+
+/** Renders a number as Unicode superscript glyphs (e.g. "10" → "¹⁰"). */
+export function toSuperscript(value: string): string {
+  return [...value].map((c) => SUPERSCRIPT[c] ?? c).join('')
+}
+
+/** Renders the right-hand operand token, as "10%" when a percentage is applied. */
+export function rightToken(state: CalculatorState): string {
+  return state.percentLabel !== null ? `${state.percentLabel}%` : state.entry
+}
+
 /**
  * selectMainDisplay renders the large zone: the live expression while a binary
  * operation is pending ("2 +", then "2 + 2"), otherwise the current entry/result.
+ * Exponentiation is rendered as a superscript ("2²"), with a box placeholder for
+ * the exponent before it is typed ("2▫").
  */
 export function selectMainDisplay(state: CalculatorState): string {
   if (state.operator !== null && state.previous !== null) {
     const left = formatNumber(state.previous)
+    if (state.operator === 'power') {
+      return state.overwrite ? `${left}${EXPONENT_PLACEHOLDER}` : `${left}${toSuperscript(state.entry)}`
+    }
     const symbol = OPERATION_SYMBOLS[state.operator]
-    return state.overwrite ? `${left} ${symbol}` : `${left} ${symbol} ${state.entry}`
+    const showRight = !state.overwrite || state.percentLabel !== null
+    return showRight ? `${left} ${symbol} ${rightToken(state)}` : `${left} ${symbol}`
   }
   return state.entry
 }

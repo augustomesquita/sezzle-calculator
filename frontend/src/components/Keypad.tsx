@@ -9,6 +9,7 @@ interface KeypadProps {
   onNegate: () => void
   onBinary: (op: OperationName) => void
   onUnary: (op: OperationName) => void
+  onPercent: () => void
   onEquals: () => void
 }
 
@@ -56,6 +57,7 @@ export default function Keypad({
   onNegate,
   onBinary,
   onUnary,
+  onPercent,
   onEquals,
 }: KeypadProps) {
   const digit = (d: string) => (
@@ -68,7 +70,7 @@ export default function Keypad({
       <Key label="C" onClick={onClear} disabled={disabled} variant="function" />
       <Key label="±" onClick={onNegate} disabled={disabled} variant="function" />
       <Key label="√" onClick={() => onUnary('sqrt')} disabled={disabled} variant="function" />
-      <Key label="%" onClick={() => onUnary('percentage')} disabled={disabled} variant="function" />
+      <Key label="%" onClick={onPercent} disabled={disabled} variant="function" />
 
       {/* Row 2 */}
       {digit('7')}
